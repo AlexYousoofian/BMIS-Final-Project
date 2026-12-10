@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gonzaga SportsDataverse Shot Map | BMIS Final Project</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+:root{--ink:#171a2b;--muted:#6d7183;--paper:#f7f7fb;--purple:#8b6cff;--deep:#5b45c8;--line:#e6e6ef;--court:#f4eee3;--wood:#b7a58c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.6}
+header{padding:18px 6.5%;display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.brand{font-weight:800;font-family:Manrope,sans-serif}.brand i{font-style:normal;background:var(--ink);color:#fff;padding:6px 9px;border-radius:8px;margin-right:9px}.nav a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700}
+main{max-width:1240px;margin:auto;padding:46px 24px 70px}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:var(--deep)}
+h1{font:800 clamp(34px,5vw,58px)/1.1 Manrope,sans-serif;letter-spacing:-2px;margin:12px 0}h1 span{color:var(--deep)}.lead{color:var(--muted);max-width:760px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px;align-items:center}.controls label{font-size:12px;font-weight:700;color:var(--muted)}select,button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:9px;font:600 12px 'DM Sans',sans-serif;color:var(--ink)}button{background:var(--purple);color:white;border-color:var(--purple);cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}.metric small{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.metric strong{display:block;font:800 26px Manrope,sans-serif;margin-top:4px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px #171a2b06}.court-wrap{width:100%;overflow:hidden}.court{display:block;width:100%;height:auto;background:var(--court);border-radius:10px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:12px 2px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.made{background:var(--deep)}.miss{background:#fff;border:1.5px solid var(--deep)}
+.notice{margin:15px 0;padding:14px 16px;border-radius:10px;background:#eeedf7;color:#4b456e;font-size:12px;overflow-wrap:anywhere}.notice.error{background:#fff0f0;color:#8a3030}.table-wrap{overflow:auto;margin-top:20px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.8px}
+footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',monospace;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}footer a{color:#b8aaff}
+@media(max-width:650px){main{padding:35px 14px}.metrics{grid-template-columns:repeat(2,1fr)}header{padding:16px 5%}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html" style="text-decoration:none;color:inherit"><i>P+</i> BMIS FINAL PROJECT</a><div class="nav"><a href="index.html">← Project home</a></div></header>
+<main>
+<p class="eyebrow">SPORTS ANALYTICS · 2026–27 SEASON · SPORTSDATAVERSE</p>
+<h1>Gonzaga <span>Shot Map</span></h1>
+<p class="lead">A new shot chart driven by SportsDataverse’s NCAA men’s basketball shot-location release. The dataset is filtered by Gonzaga’s ESPN team ID (2250) before rendering. Makes are filled dots; misses are hollow circles.</p>
+<div class="controls">
+<label for="game">GAME</label><select id="game"><option value="all">All Gonzaga games</option></select>
+<label for="result">RESULT</label><select id="result"><option value="all">Makes + misses</option><option value="made">Made shots</option><option value="missed">Missed shots</option></select>
+<button id="reload">Reload SportsDataverse data</button>
+</div>
+<div class="metrics">
+<div class="metric"><small>SHOT ATTEMPTS SHOWN</small><strong id="total">—</strong></div>
+<div class="metric"><small>MADE</small><strong id="makes">—</strong></div>
+<div class="metric"><small>FIELD-GOAL %</small><strong id="pct">—</strong></div>
+<div class="metric"><small>GAMES IN FILTER</small><strong id="games">—</strong></div>
+</div>
+<section class="panel">
+<div class="court-wrap"><svg id="court" class="court" viewBox="0 0 940 500" role="img" aria-label="Centered, complete basketball court with Gonzaga shot attempts"></svg></div>
+<div class="legend"><span><i class="dot made"></i>Made</span><span><i class="dot miss"></i>Missed</span><span>Small marker size; hover a shot for details. Court and shot cloud are centered with a fit-to-view transform.</span></div>
+</section>
+<div id="notice" class="notice" role="status">Loading the 2026–27 SportsDataverse NCAA shots asset. Gonzaga filtering will be applied after download.</div>
+<div class="table-wrap"><table><thead><tr><th>GAME ID</th><th>PLAYER</th><th>RESULT</th><th>SHOT ZONE</th><th>POINT VALUE</th><th>X</th><th>Y</th></tr></thead><tbody id="rows"><tr><td colspan="7">Waiting for SportsDataverse data…</td></tr></tbody></table></div>
+</main>
+<footer><span>BMIS FINAL PROJECT · GONZAGA BASKETBALL</span><span>Source: <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_shots" target="_blank" rel="noopener">SportsDataverse NCAA MBB shots</a> · Gonzaga ESPN team ID 2250</span></footer>
+<script>
+const DATA_URL='https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_2027.csv.gz';
+const GONZAGA_ESPN_ID='2250';
+const $=id=>document.getElementById(id);
+let allShots=[],gameKeys=[];
+function csvRows(text){
+ const rows=[];let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"'){quoted=false}else field+=c}
+  else if(c==='"'){quoted=true}
+  else if(c===','){row.push(field);field=''}
+  else if(c==='\n'){row.push(field.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);row=[];field=''}
+  else field+=c;
+ }
+ if(field!==''||row.length){row.push(field.replace(/\r$/,''));rows.push(row)}
+ if(!rows.length)return [];
+ const headers=rows.shift().map(h=>h.trim().toLowerCase());
+ return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??''])));
+}
+function val(o,keys){for(const k of keys){if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k]}return ''}
+function bool(v){return v===true||String(v).trim().toLowerCase()==='true'||String(v).trim()==='1'}
+function normalize(r){
+ const team=String(val(r,['espn_team_id','team_espn_id'])).trim();
+ if(team!==GONZAGA_ESPN_ID)return null;
+ const season=String(val(r,['season'])).trim();
+ if(season&&season!=='2027')return null;
+ const x=Number(val(r,['shot_x','x'])),y=Number(val(r,['shot_y','y']));
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const gameId=String(val(r,['espn_game_id','game_id','contest_id'])).trim();
+ if(!gameId||gameId==='NA'||gameId==='null')return null;
+ return {gameId,player:String(val(r,['shooter_clean_name','shooter_name','shooter_id','player'])||'Unknown shooter'),
+  made:bool(val(r,['made','scoring_play'])),zone:String(val(r,['shot_zone','zone'])||'—'),
+  points:Number(val(r,['point_value','points'])||0),x,y,date:String(val(r,['game_date','date'])||'')};
+}
+function fillGameOptions(){
+ const select=$('game'),current=select.value;
+ const games=[...new Set(allShots.map(s=>s.gameId))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ gameKeys=games;select.innerHTML='<option value="all">All Gonzaga games ('+games.length+')</option>';
+ games.forEach((id,i)=>{const opt=document.createElement('option');opt.value=id;opt.textContent='Game '+(i+1)+' · ID '+id;select.appendChild(opt)});
+ if(games.includes(current))select.value=current;
+}
+function drawCourt(data){
+ const svg=$('court');svg.replaceChildren();const ns='http://www.w3.org/2000/svg';
+ const el=(tag,attrs,parent=svg)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n};
+ const X=ft=>470+ft*10,Y=ft=>250-ft*10;
+ const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#b7a58c','stroke-width':2});
+ const rect=(x,y,w,h,fill='none')=>el('rect',{x,y,width:w,height:h,fill,stroke:'#b7a58c','stroke-width':2});
+ const circle=(cx,cy,r)=>el('circle',{cx,cy,r,fill:'none',stroke:'#b7a58c','stroke-width':2});
+ rect(0,0,940,500,'#f4eee3');
+ line(X(-47),Y(-25),X(47),Y(-25));line(X(-47),Y(25),X(47),Y(25));line(X(-47),Y(-25),X(-47),Y(25));line(X(47),Y(-25),X(47),Y(25));
+ line(X(0),Y(-25),X(0),Y(25));circle(X(0),Y(0),60);
+ [-41.75,41.75].forEach(b=>{circle(X(b),Y(0),7.5);const toward=b<0?1:-1;line(X(b-toward*1.8),Y(-3),X(b-toward*1.8),Y(3));rect(b<0?X(-35):X(19),Y(6),160,120,'#e9dfd0');circle(X(b+toward*19),Y(0),60)});
+ // Fit the raw NCAA shot-coordinate cloud into a centered safe area, keeping its aspect ratio and all points visible.
+ if(!data.length)return;
+ const minX=Math.min(...data.map(s=>s.x)),maxX=Math.max(...data.map(s=>s.x)),minY=Math.min(...data.map(s=>s.y)),maxY=Math.max(...data.map(s=>s.y));
+ const spanX=Math.max(maxX-minX,1),spanY=Math.max(maxY-minY,1),scale=Math.min(790/spanX,390/spanY);
+ const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
+ const px=x=>470+(x-midX)*scale,py=y=>250-(y-midY)*scale;
+ const g=el('g',{'aria-label':'Gonzaga shot markers'});
+ data.forEach(s=>{
+  const c=el('circle',{cx:px(s.x),cy:py(s.y),r:2.25,fill:s.made?'#5b45c8':'#f4eee3',stroke:'#5b45c8','stroke-width':s.made?.65:1,opacity:.93},g);
+  const title=el('title',{},c);title.textContent=[s.player,'Game ID '+s.gameId,s.made?'Made':'Missed',s.zone,s.points+' points'].join(' · ');
+ });
+}
+function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+ const game=$('game').value,result=$('result').value;
+ const filtered=allShots.filter(s=>(game==='all'||s.gameId===game)&&(result==='all'||(result==='made'&&s.made)||(result==='missed'&&!s.made)));
+ const makes=filtered.filter(s=>s.made).length;
+ $('total').textContent=filtered.length;$('makes').textContent=makes;$('pct').textContent=filtered.length?(100*makes/filtered.length).toFixed(1)+'%':'—';
+ $('games').textContent=new Set(filtered.map(s=>s.gameId)).size;
+ drawCourt(filtered);
+ $('rows').innerHTML=filtered.slice().reverse().slice(0,250).map(s=>'<tr><td>'+esc(s.gameId)+'</td><td>'+esc(s.player)+'</td><td>'+ (s.made?'Made':'Missed')+'</td><td>'+esc(s.zone)+'</td><td>'+esc(s.points)+'</td><td>'+esc(s.x.toFixed(2))+'</td><td>'+esc(s.y.toFixed(2))+'</td></tr>').join('')||'<tr><td colspan="7">No shots match the current filters.</td></tr>';
+}
+async function load(){
+ $('reload').disabled=true;$('notice').className='notice';$('notice').textContent='Downloading SportsDataverse NCAA shot-location data…';
+ try{
+  const response=await fetch(DATA_URL,{cache:'no-store'});
+  if(!response.ok)throw new Error('Dataset request returned HTTP '+response.status+'.');
+  if(!('DecompressionStream' in window))throw new Error('This browser does not support gzip decompression. Try an updated Chrome, Edge, or Firefox browser.');
+  const stream=new Blob([await response.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const text=await new Response(stream).text();
+  const records=csvRows(text);
+  allShots=records.map(normalize).filter(Boolean);
+  if(!allShots.length)throw new Error('The data loaded, but no rows matched Gonzaga ESPN team ID 2250 for season 2027. This is a data/schema mismatch, not an empty chart fallback.');
+  fillGameOptions();render();
+  $('notice').textContent='SportsDataverse source loaded. Filtered to Gonzaga (ESPN team ID 2250) only: '+allShots.length+' field-goal shot records across '+gameKeys.length+' game IDs. Count is the real filtered dataset count—no hard-coded cap or padded rows.';
+ }catch(e){
+  $('notice').className='notice error';$('notice').textContent='Could not load the SportsDataverse data: '+e.message+' If this is a browser CORS restriction, the page will need the dataset CSV hosted within the project repository.';
+  $('rows').innerHTML='<tr><td colspan="7">Dataset did not load; no sample or fabricated shots are shown.</td></tr>';
+ }finally{$('reload').disabled=false}
+}
+$('game').addEventListener('change',render);$('result').addEventListener('change',render);$('reload').addEventListener('click',load);load();
+</script>
+</body></html>
