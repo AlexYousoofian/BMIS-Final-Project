@@ -5,7 +5,7 @@
 <title>Gonzaga SportsDataverse Shot Map | BMIS Final Project</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-:root{--ink:#171a2b;--muted:#6d7183;--paper:#f7f7fb;--purple:#8b6cff;--deep:#5b45c8;--line:#e6e6ef;--court:#f4eee3;--wood:#b7a58c}
+:root{--ink:#171a2b;--muted:#6d7183;--paper:#f7f7fb;--purple:#8b6cff;--deep:#5b45c8;--line:#e6e6ef;--court:#f4eee3;--wood:#b7a58c;--make:#168447;--miss:#d33d42}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.6}
 header{padding:18px 6.5%;display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
 .brand{font-weight:800;font-family:Manrope,sans-serif}.brand i{font-style:normal;background:var(--ink);color:#fff;padding:6px 9px;border-radius:8px;margin-right:9px}.nav a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700}
@@ -13,7 +13,8 @@ main{max-width:1240px;margin:auto;padding:46px 24px 70px}.eyebrow{font:10px 'DM 
 h1{font:800 clamp(34px,5vw,58px)/1.1 Manrope,sans-serif;letter-spacing:-2px;margin:12px 0}h1 span{color:var(--deep)}.lead{color:var(--muted);max-width:760px}
 .controls{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px;align-items:center}.controls label{font-size:12px;font-weight:700;color:var(--muted)}select,input,button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:9px;font:600 12px 'DM Sans',sans-serif;color:var(--ink)}button{background:var(--purple);color:white;border-color:var(--purple);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}.metric small{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.metric strong{display:block;font:800 26px Manrope,sans-serif;margin-top:4px}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px #171a2b06}.court-wrap{width:100%;overflow:hidden}.court{display:block;width:100%;height:auto;background:var(--court);border-radius:10px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:12px 2px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.made{background:var(--deep)}.miss{background:#fff;border:1.5px solid var(--deep)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px #171a2b06}.court-wrap{width:100%;overflow:hidden}.court{display:block;width:100%;height:auto;background:var(--court);border-radius:10px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:12px 2px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.made{background:var(--make)}.miss{background:#fff;border:1.8px solid var(--miss)}
+.shot-detail{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:#fbfbff;padding:18px;display:none}.shot-detail.active{display:block}.detail-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.detail-top h3{margin:0;font:800 20px Manrope,sans-serif}.detail-top button{background:#fff;color:var(--ink);border-color:var(--line)}.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.detail-cell{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}.detail-cell small{display:block;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.8px}.detail-cell strong{display:block;margin-top:4px;font:700 13px 'DM Sans',sans-serif;overflow-wrap:anywhere}.made-text{color:var(--make)}.miss-text{color:var(--miss)}.court-hint{font-size:11px;color:var(--muted);margin:0 0 8px}@media(max-width:800px){.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .notice{margin:15px 0;padding:14px 16px;border-radius:10px;background:#eeedf7;color:#4b456e;font-size:12px;overflow-wrap:anywhere}.notice.error{background:#fff0f0;color:#8a3030}
 .table-panel{margin-top:24px}.table-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}.table-heading h2{font:800 22px Manrope,sans-serif;margin:0}.table-heading p{color:var(--muted);font-size:12px;margin:4px 0 0}.table-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:16px 0}.table-controls label{font-size:11px;font-weight:700;color:var(--muted)}#search{min-width:220px;flex:1}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:none}table{border-collapse:collapse;width:100%;font-size:12px;min-width:850px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#faf9fe;position:sticky;top:0;z-index:1;font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.8px}th button{border:0;background:transparent;color:inherit;padding:4px 2px;font:inherit;letter-spacing:inherit;display:inline-flex;gap:6px;align-items:center}th button:hover{color:var(--deep)}td{font-variant-numeric:tabular-nums}tbody tr:hover{background:#f8f6ff}.result-made{color:#4e3bb4;font-weight:700}.result-missed{color:#74778a}
@@ -27,7 +28,7 @@ footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',mo
 <main>
 <p class="eyebrow">SPORTS ANALYTICS · 2026–27 SEASON · SPORTSDATAVERSE</p>
 <h1>Gonzaga <span>Shot Map</span></h1>
-<p class="lead">Gonzaga-only shot locations from the SportsDataverse NCAA men’s basketball dataset. The shot map is fit and centered so the full shot cloud stays in view. Made shots are small filled dots; misses are hollow circles. Use the complete sortable table below to inspect every shot attempt.</p>
+<p class="lead">Gonzaga-only shot locations from SportsDataverse, plotted on an accurate NCAA half-court oriented to the single basket used for these shots. Makes are green filled circles; misses are red hollow circles. Click any marker to open its shot detail dashboard.</p>
 <div class="controls">
 <label for="game">GAME</label><select id="game"><option value="all">All Gonzaga games</option></select>
 <label for="result">RESULT</label><select id="result"><option value="all">Makes + misses</option><option value="made">Made shots</option><option value="missed">Missed shots</option></select>
@@ -40,8 +41,9 @@ footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',mo
 <div class="metric"><small>GAMES IN FILTER</small><strong id="games">—</strong></div>
 </div>
 <section class="panel">
-<div class="court-wrap"><svg id="court" class="court" viewBox="0 0 940 500" role="img" aria-label="Centered, fit-to-view basketball shot map for Gonzaga"></svg></div>
-<div class="legend"><span><i class="dot made"></i>Made</span><span><i class="dot miss"></i>Missed</span><span>Small markers; hover a marker for player, game, result, zone, and points. All shot locations are centered with a fit-to-view transform.</span></div>
+<div class="court-wrap"><svg id="court" class="court" viewBox="0 0 700 620" role="img" aria-label="NCAA half court with Gonzaga shots at one basket"></svg>
+<div class="shot-detail" id="shotDetail" aria-live="polite"><div class="detail-top"><h3 id="detailTitle">Selected shot</h3><button type="button" id="closeDetail">Close details</button></div><p class="court-hint">Shot details for the selected marker.</p><div class="detail-grid" id="detailGrid"></div></div></div>
+<div class="legend"><span><i class="dot made"></i>Made · green</span><span><i class="dot miss"></i>Missed · red hollow</span><span>Click any shot marker to open its organized detail dashboard. Coordinates are plotted in feet from the basket.</span></div>
 </section>
 <div id="notice" class="notice" role="status">Loading the bundled Gonzaga-only SportsDataverse shot data…</div>
 <section class="panel table-panel" aria-labelledby="table-title">
@@ -57,7 +59,7 @@ const DATA_URL='gonzaga-shots-2027.json.gz.b64';
 const $=id=>document.getElementById(id);
 let allShots=[],gameKeys=[],sortKey='gameId',sortDir=1,page=0;
 const pageSize=()=>Number($('pageSize').value);
-const columns=[['gameId','GAME ID'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X'],['y','Y'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
+const columns=[['gameId','GAME ID'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X (FT)'],['y','Y (FT)'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
 function normalize(row){
  return {gameId:String(row[0]),player:String(row[1]),made:row[2]===true,zone:String(row[3]),points:Number(row[4]),x:Number(row[5]),y:Number(row[6]),period:Number(row[7]),secLeft:Number(row[8])};
 }
@@ -71,27 +73,45 @@ function fillGameOptions(){
 function drawCourt(data){
  const svg=$('court');svg.replaceChildren();const ns='http://www.w3.org/2000/svg';
  const el=(tag,attrs,parent=svg)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n};
- const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#b7a58c','stroke-width':2});
- const rect=(x,y,w,h,fill='none')=>el('rect',{x,y,width:w,height:h,fill,stroke:'#b7a58c','stroke-width':2});
- const circle=(cx,cy,r)=>el('circle',{cx,cy,r,fill:'none',stroke:'#b7a58c','stroke-width':2});
- rect(0,0,940,500,'#f4eee3');
- // Court outline and center markings; drawn within the full SVG bounds.
- rect(12,12,916,476,'none');line(470,12,470,488);circle(470,250,60);
- // Painted lanes, hoops, and free-throw arcs at each end.
- rect(12,150,190,200,'#e9dfd0');rect(738,150,190,200,'#e9dfd0');
- circle(202,250,60);circle(738,250,60);circle(48,250,7);circle(892,250,7);
- line(48,235,48,265);line(892,235,892,265);
+ const courtColor='#b7a58c',paint='#e9dfd0',px=ft=>350+ft*11,baseline=570,hoopY=baseline-5.25*11,py=feet=>hoopY-feet*11;
+ const line=(x1,y1,x2,y2,w=2)=>el('line',{x1,y1,x2,y2,stroke:courtColor,'stroke-width':w,fill:'none'});
+ const rect=(x,y,w,h,fill='none')=>el('rect',{x,y,width:w,height:h,fill,stroke:courtColor,'stroke-width':2});
+ const circle=(cx,cy,r,fill='none',w=2)=>el('circle',{cx,cy,r,fill,stroke:courtColor,'stroke-width':w});
+ rect(0,0,700,620,'#f4eee3');
+ // Regulation NCAA half court: 50 ft wide x 47 ft from baseline to half-court line.
+ rect(px(-25),py(47),550,517,'none');
+ line(px(-25),baseline,px(25),baseline);
+ line(px(-25),py(47),px(25),py(47));
+ // 12-ft lane; NCAA free-throw line is 15 ft from the baseline.
+ rect(px(-6),py(15),132,165,paint);
+ line(px(-6),py(15),px(6),py(15));
+ circle(px(0),py(15),6*11,'none');
+ // Hoop, backboard, and restricted-area semicircle (4-ft radius).
+ line(px(-3),baseline-4*11,px(3),baseline-4*11,3);
+ circle(px(0),hoopY,.75*11,'none',2.5);
+ const restrictedR=4*11;
+ el('path',{d:'M '+(px(-4))+','+hoopY+' A '+restrictedR+','+restrictedR+' 0 0 0 '+px(4)+','+hoopY,fill:'none',stroke:courtColor,'stroke-width':2});
+ // NCAA three-point arc: 22 ft 1 3/4 in radius; corner distance 21 ft 7 in.
+ const threeR=(22+1.75/12)*11,cornerX=(21+7/12),dy=Math.sqrt((22+1.75/12)**2-cornerX**2)*11;
+ const leftX=px(-cornerX),rightX=px(cornerX),arcEndY=hoopY-dy;
+ line(leftX,baseline,leftX,arcEndY);line(rightX,baseline,rightX,arcEndY);
+ el('path',{d:'M '+leftX+','+arcEndY+' A '+threeR+','+threeR+' 0 0 1 '+rightX+','+arcEndY,fill:'none',stroke:courtColor,'stroke-width':2.5});
  if(!data.length)return;
- // Fit the complete shot-coordinate cloud into a centered safe area, retaining aspect ratio.
- const minX=Math.min(...data.map(s=>s.x)),maxX=Math.max(...data.map(s=>s.x)),minY=Math.min(...data.map(s=>s.y)),maxY=Math.max(...data.map(s=>s.y));
- const spanX=Math.max(maxX-minX,1),spanY=Math.max(maxY-minY,1),scale=Math.min(790/spanX,390/spanY);
- const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
- const px=x=>470+(x-midX)*scale,py=y=>250-(y-midY)*scale;
- const g=el('g',{'aria-label':'Gonzaga shot markers'});
- data.forEach(s=>{
-  const c=el('circle',{cx:px(s.x),cy:py(s.y),r:2.15,fill:s.made?'#5b45c8':'#f4eee3',stroke:'#5b45c8','stroke-width':s.made?.65:1,opacity:.94},g);
-  const title=el('title',{},c);title.textContent=[s.player,'Game ID '+s.gameId,s.made?'Made':'Missed',s.zone,s.points+' points','Period '+s.period,'Clock '+clock(s.secLeft)].join(' · ');
+ const g=el('g',{'aria-label':'Clickable Gonzaga shot markers'});
+ data.forEach((s,index)=>{
+  // SportsDataverse shot_x is lateral feet and shot_y is longitudinal feet measured outward from this hoop.
+  const cx=px(s.x),cy=py(s.y),isMade=s.made;
+  const c=el('circle',{cx,cy,r:5.1,fill:isMade?'#168447':'#f4eee3',stroke:isMade?'#168447':'#d33d42','stroke-width':isMade?1.15:2,opacity:.96,cursor:'pointer',tabindex:0,role:'button','aria-label':(isMade?'Made':'Missed')+' shot by '+s.player+', game '+s.gameId+'. Click for details.'},g);
+  c.addEventListener('click',()=>showShotDetails(s));
+  c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showShotDetails(s)}});
+  const title=el('title',{},c);title.textContent='Click for shot details · '+s.player+' · '+(isMade?'Made':'Missed');
  });
+}
+function showShotDetails(s){
+ const details=[['PLAYER',s.player],['RESULT',s.made?'MADE':'MISSED'],['POINT VALUE',s.points+' point'+(s.points===1?'':'s')],['GAME ID',s.gameId],['SHOT ZONE',s.zone],['PERIOD',s.period],['GAME CLOCK',clock(s.secLeft)],['SHOT X',s.x.toFixed(2)+' ft'],['SHOT Y',s.y.toFixed(2)+' ft']];
+ $('detailTitle').textContent=(s.made?'Made':'Missed')+' · '+s.player;
+ $('detailGrid').innerHTML=details.map(([label,value])=>'<div class="detail-cell"><small>'+esc(label)+'</small><strong class="'+(label==='RESULT'?(s.made?'made-text':'miss-text'):'')+'">'+esc(value)+'</strong></div>').join('');
+ $('shotDetail').classList.add('active');$('shotDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function clock(seconds){const s=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -134,7 +154,7 @@ async function load(){
  }catch(e){$('notice').className='notice error';$('notice').textContent='Could not load the bundled SportsDataverse data: '+e.message;$('rows').innerHTML='<tr><td colspan="9">Dataset did not load; no sample or fabricated shots are shown.</td></tr>'}
  finally{$('reload').disabled=false}
 }
-$('game').addEventListener('change',()=>{page=0;render()});$('result').addEventListener('change',()=>{page=0;render()});$('search').addEventListener('input',()=>{page=0;render()});$('pageSize').addEventListener('change',()=>{page=0;render()});$('reload').addEventListener('click',load);
+$('game').addEventListener('change',()=>{page=0;render()});$('result').addEventListener('change',()=>{page=0;render()});$('search').addEventListener('input',()=>{page=0;render()});$('pageSize').addEventListener('change',()=>{page=0;render()});$('reload').addEventListener('click',load);$('closeDetail').addEventListener('click',()=>{$('shotDetail').classList.remove('active')});
 $('firstPage').addEventListener('click',()=>{page=0;render()});$('prevPage').addEventListener('click',()=>{page=Math.max(0,page-1);render()});$('nextPage').addEventListener('click',()=>{page++;render()});$('lastPage').addEventListener('click',()=>{page=Math.max(0,Math.ceil(filteredShots().length/pageSize())-1);render()});
 load();
 </script>
