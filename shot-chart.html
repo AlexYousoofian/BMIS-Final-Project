@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gonzaga Shot Map | BMIS Final Project</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+:root{--ink:#171a2b;--muted:#6d7183;--paper:#f7f7fb;--purple:#8b6cff;--deep:#5b45c8;--mint:#bdf5df;--line:#e6e6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;line-height:1.6}
+header{padding:18px 6.5%;display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.brand{font-weight:800;font-family:Manrope,sans-serif}.brand i{font-style:normal;background:var(--ink);color:#fff;padding:6px 9px;border-radius:8px;margin-right:9px}.nav a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700}
+main{max-width:1240px;margin:auto;padding:46px 24px 70px}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:var(--deep)}
+h1{font:800 clamp(34px,5vw,58px)/1.1 Manrope,sans-serif;letter-spacing:-2px;margin:12px 0}h1 span{color:var(--deep)}.lead{color:var(--muted);max-width:680px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px;align-items:center}.controls label{font-size:12px;font-weight:700;color:var(--muted)}select,button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:9px;font:600 12px 'DM Sans',sans-serif;color:var(--ink)}button{background:var(--purple);color:white;border-color:var(--purple);cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}.metric small{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.metric strong{display:block;font:800 26px Manrope,sans-serif;margin-top:4px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px #171a2b06}.court-wrap{overflow:auto}.court{display:block;width:100%;min-width:560px;height:auto;background:#f4eee3;border-radius:10px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:12px 2px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}.made{background:var(--deep)}.miss{background:#fff;border:2px solid var(--deep)}
+.notice{margin:15px 0;padding:14px 16px;border-radius:10px;background:#eeedf7;color:#4b456e;font-size:12px}.table-wrap{overflow:auto;margin-top:20px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.8px}
+footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',monospace;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}footer a{color:#b8aaff}
+@media(max-width:650px){main{padding:35px 14px}.metrics{grid-template-columns:repeat(2,1fr)}header{padding:16px 5%}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html" style="text-decoration:none;color:inherit"><i>P+</i> BMIS FINAL PROJECT</a><div class="nav"><a href="index.html">← Project home</a></div></header>
+<main>
+<p class="eyebrow">SPORTS ANALYTICS · 2026–27 SEASON</p>
+<h1>Gonzaga <span>Shot Map</span></h1>
+<p class="lead">A unified court view of Gonzaga field-goal attempts, with game and result filters. The page tries to load ESPN schedule/play-by-play data in-browser; shot locations are plotted only when the feed provides numeric court coordinates.</p>
+<div class="controls">
+<label for="game">GAME</label><select id="game"><option value="all">All completed games</option></select>
+<label for="result">RESULT</label><select id="result"><option value="all">Makes + misses</option><option value="made">Made shots</option><option value="missed">Missed shots</option></select>
+<button id="reload">Load / refresh ESPN data</button>
+</div>
+<div class="metrics">
+<div class="metric"><small>SHOTS LOADED</small><strong id="total">—</strong></div>
+<div class="metric"><small>MADE</small><strong id="makes">—</strong></div>
+<div class="metric"><small>FIELD-GOAL %</small><strong id="pct">—</strong></div>
+<div class="metric"><small>GAMES</small><strong id="games">—</strong></div>
+</div>
+<section class="panel">
+<div class="court-wrap"><svg id="court" class="court" viewBox="0 0 700 620" role="img" aria-label="Half-court shot map with Gonzaga attempts"></svg></div>
+<div class="legend"><span><i class="dot made"></i>Made</span><span><i class="dot miss"></i>Missed</span><span>Markers show attempt location; hover for shooter/game details where available.</span></div>
+</section>
+<div id="notice" class="notice" role="status">Loading schedule and play-by-play from ESPN…</div>
+<div class="table-wrap"><table><thead><tr><th>DATE / GAME</th><th>PLAYER</th><th>RESULT</th><th>SHOT TYPE</th><th>X</th><th>Y</th><th>SOURCE</th></tr></thead><tbody id="rows"><tr><td colspan="7">Waiting for data…</td></tr></tbody></table></div>
+</main>
+<footer><span>BMIS FINAL PROJECT · GONZAGA BASKETBALL</span><span>Data references: <a href="https://www.espn.com/mens-college-basketball/team/_/id/2250/gonzaga-bulldogs" target="_blank" rel="noopener">ESPN</a> · <a href="https://gozags.com/sports/mens-basketball/schedule" target="_blank" rel="noopener">Gonzaga Athletics</a></span></footer>
+<script>
+const API='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball';
+const $=id=>document.getElementById(id);let shots=[],scheduleGames=[];
+function pick(obj,keys){for(const k of keys){if(obj&&obj[k]!==undefined&&obj[k]!==null)return obj[k]}return null}
+function parseShot(play,game){
+ const type=String(pick(play,['typeText','text','type'])||'');
+ const isShot=play.shootingPlay===true||play.shooting_play===true||/\b(\d+pt|field goal|jump shot|layup|dunk|tip-in|three pointer|3pt)\b/i.test(type);
+ if(!isShot)return null;
+ const coord=pick(play,['coordinate','coordinates','shotLocation','location'])||{};
+ let x=pick(play,['coordinateX','coordinate_x','x'])??pick(coord,['x','coordinateX','coordinate_x']);
+ let y=pick(play,['coordinateY','coordinate_y','y'])??pick(coord,['y','coordinateY','coordinate_y']);
+ if(typeof x!=='number'||typeof y!=='number')return null;
+ const team=pick(play,['team','teamId','team_id'])||{};
+ const teamId=typeof team==='object'?pick(team,['id','teamId']):team;
+ if(teamId&&String(teamId)!=='2250'&&!String(pick(play,['teamName','team_name','teamAbbreviation'])||'').toLowerCase().includes('gonzaga'))return null;
+ const made=pick(play,['scoringPlay','scoring_play','made','isMade']);
+ const score=pick(play,['scoreValue','score_value','pointsAttempted','points_attempted']);
+ const shooter=pick(play,['athlete','athleteName','athlete_name_1','playerName','participants'])||{};
+ return {date:game.date||'',game:game.name||game.shortName||'Gonzaga game',player:typeof shooter==='string'?shooter:pick(shooter,['displayName','name','shortName'])||'',made:made===true||Number(score)>0,type:type,x:Number(x),y:Number(y),source:'ESPN API'};
+}
+function drawCourt(data){
+ const svg=$('court');svg.innerHTML='';
+ const ns='http://www.w3.org/2000/svg';const el=(tag,attrs)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));svg.appendChild(n);return n};
+ const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#b7a58c','stroke-width':2});
+ // Render a readable vertical half court; local court reference is bottom basket.
+ el('rect',{x:25,y:25,width:650,height:570,fill:'#f4eee3',stroke:'#b7a58c','stroke-width':2});
+ el('rect',{x:235,y:25,width:230,height:190,fill:'#e9dfd0',stroke:'#b7a58c','stroke-width':2});
+ el('circle',{cx:350,cy:215,r:60,fill:'none',stroke:'#b7a58c','stroke-width':2});
+ el('rect',{x:285,y:475,width:130,height:120,fill:'#e9dfd0',stroke:'#b7a58c','stroke-width':2});
+ el('circle',{cx:350,cy:475,r:60,fill:'none',stroke:'#b7a58c','stroke-width':2});
+ el('circle',{cx:350,cy:560,r:10,fill:'none',stroke:'#b7a58c','stroke-width':2});
+ el('line',{x1:300,y1:575,x2:400,y2:575,stroke:'#b7a58c','stroke-width':3});
+ // Half court three-point arc approximation and sidelines
+ el('path',{d:'M 80 595 L 80 430 Q 80 300 350 300 Q 620 300 620 430 L 620 595',fill:'none',stroke:'#b7a58c','stroke-width':2});
+ const label=el('text',{x:350,y:45,'text-anchor':'middle',fill:'#847866','font-size':12,'font-family':'DM Mono,monospace'});label.textContent='GONZAGA ATTACKING HALF · COURT VIEW';
+ // Map coords into an approximate halfcourt range if available: origin assumed center of FT line.
+ data.forEach(s=>{
+   // Source-specific scale/orientation is not assumed silently; coordinates are only rendered if in feet-like bounds.
+   if(Math.abs(s.x)>50||Math.abs(s.y)>50)return;
+   const px=350+(s.x/25)*270,py=475-(s.y/47)*440;
+   const c=el('circle',{cx:px,cy:py,r:5.5,fill:s.made?'#5b45c8':'#fff',stroke:'#5b45c8','stroke-width':s.made?1:2,opacity:.82});
+   const t=document.createElementNS(ns,'title');t.textContent=[s.player,s.game,s.made?'Made':'Missed',s.type].filter(Boolean).join(' · ');c.appendChild(t);
+ });
+}
+function render(){
+ const game=$('game').value,out=$('result').value;
+ const filtered=shots.filter(s=>(game==='all'||s.game===game)&&(out==='all'||(out==='made'&&s.made)||(out==='missed'&&!s.made)));
+ const made=filtered.filter(s=>s.made).length;$('total').textContent=filtered.length;$('makes').textContent=made;$('pct').textContent=filtered.length?(100*made/filtered.length).toFixed(1)+'%':'—';$('games').textContent=new Set(filtered.map(s=>s.game)).size;
+ drawCourt(filtered);
+ $('rows').innerHTML=filtered.slice(0,500).map(s=>'<tr><td>'+escapeHtml(s.date+' · '+s.game)+'</td><td>'+escapeHtml(s.player||'—')+'</td><td>'+ (s.made?'Made':'Missed')+'</td><td>'+escapeHtml(s.type)+'</td><td>'+s.x.toFixed(2)+'</td><td>'+s.y.toFixed(2)+'</td><td>'+s.source+'</td></tr>').join('')||'<tr><td colspan="7">No shot-coordinate rows are available from the retrieved feed.</td></tr>';
+}
+function escapeHtml(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function load(){
+ $('notice').textContent='Fetching ESPN schedule and game summaries…';$('rows').innerHTML='<tr><td colspan="7">Loading…</td></tr>';
+ try{
+  const response=await fetch(API+'/teams/2250/schedule?season=2027');if(!response.ok)throw new Error('Schedule HTTP '+response.status);
+  const sched=await response.json();
+  const events=sched.events||sched.items||sched.schedule||[];
+  scheduleGames=events.filter(e=>{const comp=(e.competitions||[])[0]||{};const status=pick(comp.status||e.status,['type'])||{};const state=pick(status,['state']);return state==='post'||state==='in';}).map(e=>{const comp=(e.competitions||[])[0]||{};return {id:e.id||comp.id,date:String(e.date||'').slice(0,10),name:e.name||e.shortName||comp.name||'Gonzaga game',shortName:e.shortName||comp.shortName||e.name};});
+  const select=$('game');select.innerHTML='<option value="all">All completed games</option>'+scheduleGames.map(g=>'<option value="'+escapeHtml(g.name)+'">'+escapeHtml(g.date+' · '+g.name)+'</option>').join('');
+  const summaries=await Promise.all(scheduleGames.map(async g=>{try{const r=await fetch(API+'/summary?event='+encodeURIComponent(g.id));if(!r.ok)return [];const d=await r.json();const plays=d.plays||d.playByPlay||d.drives||[];return plays.map(p=>parseShot(p,g)).filter(Boolean)}catch{return []}}));
+  shots=summaries.flat();$('notice').textContent=shots.length?('Loaded '+shots.length+' shot rows across '+scheduleGames.length+' completed game(s). Feed coordinate availability and coordinate scale can vary.'):('ESPN schedule returned '+scheduleGames.length+' completed games, but the summary feed did not expose numeric shot coordinates in this browser session. The page intentionally avoids inventing shot points. Use the source data table/repository release to import coordinates.');
+  render();
+ }catch(err){$('notice').textContent='Could not load ESPN data in this browser (CORS/network/API limitation): '+err.message+'. The chart remains empty rather than fabricating shot coordinates.';$('total').textContent='0';$('makes').textContent='0';$('pct').textContent='—';$('games').textContent='0';drawCourt([]);$('rows').innerHTML='<tr><td colspan="7">Data not loaded. Check browser access to ESPN API or import an ESPN-derived coordinate CSV.</td></tr>'}
+}
+$('game').addEventListener('change',render);$('result').addEventListener('change',render);$('reload').addEventListener('click',load);drawCourt([]);load();
+</script>
+</body></html>
