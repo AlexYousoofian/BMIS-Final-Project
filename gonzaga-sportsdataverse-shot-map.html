@@ -11,7 +11,7 @@ header{padding:18px 6.5%;display:flex;justify-content:space-between;align-items:
 .brand{font-weight:800;font-family:Manrope,sans-serif}.brand i{font-style:normal;background:var(--ink);color:#fff;padding:6px 9px;border-radius:8px;margin-right:9px}.nav a{color:var(--deep);text-decoration:none;font-size:13px;font-weight:700}
 main{max-width:1240px;margin:auto;padding:46px 24px 70px}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:var(--deep)}
 h1{font:800 clamp(34px,5vw,58px)/1.1 Manrope,sans-serif;letter-spacing:-2px;margin:12px 0}h1 span{color:var(--deep)}.lead{color:var(--muted);max-width:760px}
-.controls{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px;align-items:center}.controls label{font-size:12px;font-weight:700;color:var(--muted)}select,input,button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:9px;font:600 12px 'DM Sans',sans-serif;color:var(--ink)}button{background:var(--purple);color:white;border-color:var(--purple);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 18px;align-items:center}.shot-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px;background:#f7f6fc;border:1px solid var(--line);border-radius:10px}.shot-filters input,.shot-filters select{padding:8px 10px;font-size:11px}.shot-filters #shotSearch{flex:1;min-width:180px}.filter-label{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.7px}.controls label{font-size:12px;font-weight:700;color:var(--muted)}select,input,button{border:1px solid var(--line);background:white;padding:10px 13px;border-radius:9px;font:600 12px 'DM Sans',sans-serif;color:var(--ink)}button{background:var(--purple);color:white;border-color:var(--purple);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}.metric small{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.metric strong{display:block;font:800 26px Manrope,sans-serif;margin-top:4px}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px #171a2b06}.court-wrap{width:100%;overflow:hidden}.court{display:block;width:100%;height:auto;background:var(--court);border-radius:10px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:12px 2px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.made{background:var(--make)}.miss{background:#fff;border:1.8px solid var(--miss)}
 .shot-detail{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:#fbfbff;padding:18px;display:none}.shot-detail.active{display:block}.detail-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.detail-top h3{margin:0;font:800 20px Manrope,sans-serif}.detail-top button{background:#fff;color:var(--ink);border-color:var(--line)}.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.detail-cell{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}.detail-cell small{display:block;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.8px}.detail-cell strong{display:block;margin-top:4px;font:700 13px 'DM Sans',sans-serif;overflow-wrap:anywhere}.made-text{color:var(--make)}.miss-text{color:var(--miss)}.court-hint{font-size:11px;color:var(--muted);margin:0 0 8px}@media(max-width:800px){.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -30,7 +30,7 @@ footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',mo
 <h1>Gonzaga <span>Shot Map</span></h1>
 <p class="lead">Gonzaga-only shot locations from SportsDataverse, plotted on an accurate NCAA half-court oriented to the single basket used for these shots. Makes are green filled circles; misses are red hollow circles. Click any marker to open its shot detail dashboard.</p>
 <div class="controls">
-<label for="game">GAME</label><select id="game"><option value="all">All Gonzaga games</option></select>
+<label for="game">OPPONENT</label><select id="game"><option value="all">All opponents</option></select>
 <label for="result">RESULT</label><select id="result"><option value="all">Makes + misses</option><option value="made">Made shots</option><option value="missed">Missed shots</option></select>
 <button id="reload">Reload local shot data</button>
 </div>
@@ -41,7 +41,7 @@ footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',mo
 <div class="metric"><small>GAMES IN FILTER</small><strong id="games">—</strong></div>
 </div>
 <section class="panel">
-<div class="court-wrap"><svg id="court" class="court" viewBox="0 0 700 620" role="img" aria-label="NCAA half court with Gonzaga shots at one basket"></svg>
+<div class="shot-filters" aria-label="Shot chart filters"><span class="filter-label">FILTER SHOTS</span><input id="shotSearch" type="search" placeholder="Search player / opponent / zone" aria-label="Search shot chart"/><select id="filterResult" aria-label="Made or missed"><option value="all">Made + missed</option><option value="made">Made</option><option value="missed">Missed</option></select><select id="filterZone" aria-label="Shot zone"><option value="all">All shot zones</option></select><select id="filterPoints" aria-label="Point value"><option value="all">Any points</option><option value="2">2 points</option><option value="3">3 points</option></select><select id="filterPeriod" aria-label="Period"><option value="all">All periods</option></select><input id="filterX" placeholder="X: <10 or >15" aria-label="X coordinate operator filter"/><input id="filterY" placeholder="Y: <10 or >15" aria-label="Y coordinate operator filter"/><input id="filterTime" placeholder="Time: <2:00 or >5:00" aria-label="Time remaining operator filter"/><button id="clearFilters" type="button">Clear filters</button></div><div class="court-wrap"><svg id="court" class="court" viewBox="0 0 700 620" role="img" aria-label="NCAA half court with Gonzaga shots at one basket"></svg>
 <div class="shot-detail" id="shotDetail" aria-live="polite"><div class="detail-top"><h3 id="detailTitle">Selected shot</h3><button type="button" id="closeDetail">Close details</button></div><p class="court-hint">Shot details for the selected marker.</p><div class="detail-grid" id="detailGrid"></div></div></div>
 <div class="legend"><span><i class="dot made"></i>Made · green</span><span><i class="dot miss"></i>Missed · red hollow</span><span>Click any shot marker to open its organized detail dashboard. Coordinates are plotted in feet from the basket.</span></div>
 </section>
@@ -57,7 +57,7 @@ footer{padding:22px 6.5%;background:#171a2b;color:#9a9db0;font:10px 'DM Mono',mo
 <script>
 const DATA_URL='gonzaga-shots-2027.json.gz.b64';
 const $=id=>document.getElementById(id);
-let allShots=[],gameKeys=[],sortKey='gameId',sortDir=1,page=0;
+let allShots=[],gameKeys=[],opponentByGame={},sortKey='gameId',sortDir=1,page=0;const opponents=['Purdue','New Mexico State','LSU','Montana State','Kansas State','Baylor','Creighton','Eastern Oregon','UCLA','Incarnate Word','Creighton'];
 const pageSize=()=>Number($('pageSize').value);
 const columns=[['gameId','GAME ID'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X (FT)'],['y','Y (FT)'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
 function normalize(row){
@@ -65,9 +65,11 @@ function normalize(row){
 }
 function fillGameOptions(){
  const select=$('game'),current=select.value;
- const games=[...new Set(allShots.map(s=>s.gameId))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- gameKeys=games;select.innerHTML='<option value="all">All Gonzaga games ('+games.length+')</option>';
- games.forEach((id,i)=>{const opt=document.createElement('option');opt.value=id;opt.textContent='Game '+(i+1)+' · ID '+id;select.appendChild(opt)});
+ const games=[...new Set(allShots.map(s=>s.gameId))];
+ gameKeys=games;opponentByGame={};select.innerHTML='<option value="all">All opponents ('+games.length+')</option>';
+ games.forEach((id,i)=>{const opponent=opponents[i]||('Opponent for game '+(i+1));opponentByGame[id]=opponent;const opt=document.createElement('option');opt.value=id;opt.textContent=opponent;select.appendChild(opt)});
+ const zones=[...new Set(allShots.map(s=>s.zone))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));const zoneSelect=$('filterZone'),oldZone=zoneSelect.value;zoneSelect.innerHTML='<option value="all">All shot zones</option>';zones.forEach(zone=>{const opt=document.createElement('option');opt.value=zone;opt.textContent=zone;zoneSelect.appendChild(opt)});if(zones.includes(oldZone))zoneSelect.value=oldZone;
+ const periods=[...new Set(allShots.map(s=>s.period))].sort((a,b)=>a-b),periodSelect=$('filterPeriod'),oldPeriod=periodSelect.value;periodSelect.innerHTML='<option value="all">All periods</option>';periods.forEach(period=>{const opt=document.createElement('option');opt.value=period;opt.textContent='Period '+period;periodSelect.appendChild(opt)});if(periods.map(String).includes(oldPeriod))periodSelect.value=oldPeriod;
  if(games.includes(current))select.value=current;
 }
 function drawCourt(data){
@@ -115,9 +117,10 @@ function showShotDetails(s){
 }
 function clock(seconds){const s=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function parseOperator(expr,actual,kind='number'){const raw=String(expr||'').trim();if(!raw)return true;const m=raw.match(/^(<|>)(.+)$/);if(!m)return false;let target;if(kind==='time'){const v=m[2].trim();if(v.includes(':')){const parts=v.split(':').map(Number);if(parts.length!==2||parts.some(n=>!Number.isFinite(n)))return false;target=parts[0]*60+parts[1]}else target=Number(v)}else target=Number(m[2]);if(!Number.isFinite(target))return false;return m[1]==='<'?actual<target:actual>target}
 function filteredShots(){
- const game=$('game').value,result=$('result').value,query=$('search').value.trim().toLowerCase();
- return allShots.filter(s=>(game==='all'||s.gameId===game)&&(result==='all'||(result==='made'&&s.made)||(result==='missed'&&!s.made))&&(!query||[s.gameId,s.player,s.zone,s.made?'made':'missed',s.points,s.period,clock(s.secLeft)].some(v=>String(v).toLowerCase().includes(query))));
+ const game=$('game').value,result=$('result').value,query=$('search').value.trim().toLowerCase(),topQuery=$('shotSearch').value.trim().toLowerCase(),fResult=$('filterResult').value,zone=$('filterZone').value,points=$('filterPoints').value,period=$('filterPeriod').value,xExpr=$('filterX').value,yExpr=$('filterY').value,timeExpr=$('filterTime').value;
+ return allShots.filter(s=>(game==='all'||s.gameId===game)&&(result==='all'||(result==='made'&&s.made)||(result==='missed'&&!s.made))&&(fResult==='all'||(fResult==='made'&&s.made)||(fResult==='missed'&&!s.made))&&(zone==='all'||s.zone===zone)&&(points==='all'||s.points===Number(points))&&(period==='all'||s.period===Number(period))&&parseOperator(xExpr,s.x)&&parseOperator(yExpr,s.y)&&parseOperator(timeExpr,s.secLeft,'time')&&(!query||[s.gameId,opponentByGame[s.gameId],s.player,s.zone,s.made?'made':'missed',s.points,s.period,clock(s.secLeft)].some(v=>String(v).toLowerCase().includes(query)))&&(!topQuery||[opponentByGame[s.gameId],s.player,s.zone,s.made?'made':'missed',s.points,s.period,clock(s.secLeft)].some(v=>String(v).toLowerCase().includes(topQuery))));
 }
 function renderHead(){
  $('tableHead').innerHTML='<tr>'+columns.map(([key,label])=>'<th scope="col" aria-sort="'+(sortKey===key?(sortDir===1?'ascending':'descending'):'none')+'"><button type="button" data-sort="'+key+'" aria-label="Sort by '+label+'">'+label+(sortKey===key?(sortDir===1?' ↑':' ↓'):' ↕')+'</button></th>').join('')+'</tr>';
@@ -154,7 +157,7 @@ async function load(){
  }catch(e){$('notice').className='notice error';$('notice').textContent='Could not load the bundled SportsDataverse data: '+e.message;$('rows').innerHTML='<tr><td colspan="9">Dataset did not load; no sample or fabricated shots are shown.</td></tr>'}
  finally{$('reload').disabled=false}
 }
-$('game').addEventListener('change',()=>{page=0;render()});$('result').addEventListener('change',()=>{page=0;render()});$('search').addEventListener('input',()=>{page=0;render()});$('pageSize').addEventListener('change',()=>{page=0;render()});$('reload').addEventListener('click',load);$('closeDetail').addEventListener('click',()=>{$('shotDetail').classList.remove('active')});
+$('game').addEventListener('change',()=>{page=0;render()});$('result').addEventListener('change',()=>{page=0;render()});$('search').addEventListener('input',()=>{page=0;render()});$('shotSearch').addEventListener('input',()=>{page=0;render()});['filterResult','filterZone','filterPoints','filterPeriod'].forEach(id=>$(id).addEventListener('change',()=>{page=0;render()}));['filterX','filterY','filterTime'].forEach(id=>$(id).addEventListener('input',()=>{page=0;render()}));$('clearFilters').addEventListener('click',()=>{['shotSearch','filterX','filterY','filterTime'].forEach(id=>$(id).value='');['filterResult','filterZone','filterPoints','filterPeriod'].forEach(id=>$(id).value='all');$('game').value='all';$('result').value='all';$('search').value='';page=0;render()});$('pageSize').addEventListener('change',()=>{page=0;render()});$('reload').addEventListener('click',load);$('closeDetail').addEventListener('click',()=>{$('shotDetail').classList.remove('active')});
 $('firstPage').addEventListener('click',()=>{page=0;render()});$('prevPage').addEventListener('click',()=>{page=Math.max(0,page-1);render()});$('nextPage').addEventListener('click',()=>{page++;render()});$('lastPage').addEventListener('click',()=>{page=Math.max(0,Math.ceil(filteredShots().length/pageSize())-1);render()});
 load();
 </script>
