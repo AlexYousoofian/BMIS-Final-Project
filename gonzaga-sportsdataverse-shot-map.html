@@ -59,7 +59,7 @@ const DATA_URL='gonzaga-shots-2027.json.gz.b64';
 const $=id=>document.getElementById(id);
 let allShots=[],gameKeys=[],opponentByGame={},sortStack=[],page=0;const opponents=['Purdue','New Mexico State','LSU','Montana State','Kansas State','Baylor','Creighton','Eastern Oregon','UCLA','Incarnate Word','Creighton'];
 const pageSize=()=>Number($('pageSize').value);
-const columns=[['gameId','GAME ID'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X (FT)'],['y','Y (FT)'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
+const columns=[['opponent','OPPONENT'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X (FT)'],['y','Y (FT)'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
 function normalize(row){
  return {gameId:String(row[0]),player:String(row[1]),made:row[2]===true,zone:String(row[3]),points:Number(row[4]),x:Number(row[5]),y:Number(row[6]),period:Number(row[7]),secLeft:Number(row[8])};
 }
@@ -67,7 +67,7 @@ function fillGameOptions(){
  const select=$('game'),current=select.value;
  const games=[...new Set(allShots.map(s=>s.gameId))];
  gameKeys=games;opponentByGame={};select.innerHTML='<option value="all">All opponents ('+games.length+')</option>';
- games.forEach((id,i)=>{const opponent=opponents[i]||('Opponent for game '+(i+1));opponentByGame[id]=opponent;const opt=document.createElement('option');opt.value=id;opt.textContent=opponent;select.appendChild(opt)});
+ games.forEach((id,i)=>{const opponent=opponents[i]||('Opponent for game '+(i+1));opponentByGame[id]=opponent;allShots.filter(s=>s.gameId===id).forEach(s=>s.opponent=opponent);const opt=document.createElement('option');opt.value=id;opt.textContent=opponent;select.appendChild(opt)});
  const zones=[...new Set(allShots.map(s=>s.zone))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));[["filterZone","All shot zones"],["tableZone","All shot zones"]].forEach(([id,label])=>{const sel=$(id),old=sel.value;sel.innerHTML='<option value="all">'+label+'</option>';zones.forEach(zone=>{const opt=document.createElement("option");opt.value=zone;opt.textContent=zone;sel.appendChild(opt)});if(zones.includes(old))sel.value=old});
  const periods=[...new Set(allShots.map(s=>s.period))].sort((a,b)=>a-b);[["filterPeriod","All periods"],["tablePeriod","All periods"]].forEach(([id,label])=>{const sel=$(id),old=sel.value;sel.innerHTML='<option value="all">'+label+'</option>';periods.forEach(period=>{const opt=document.createElement("option");opt.value=period;opt.textContent="Period "+period;sel.appendChild(opt)});if(periods.map(String).includes(old))sel.value=old});
  if(games.includes(current))select.value=current;
@@ -103,14 +103,14 @@ function drawCourt(data){
  data.forEach((s,index)=>{
   // SportsDataverse shot_x is lateral feet and shot_y is longitudinal feet measured outward from this hoop.
   const cx=px(s.x),cy=py(s.y),isMade=s.made;
-  const c=el('circle',{cx,cy,r:5.1,fill:isMade?'#168447':'#C89A62',stroke:isMade?'#168447':'#C8102E','stroke-width':isMade?1.15:2,opacity:.96,cursor:'pointer',tabindex:0,role:'button','aria-label':(isMade?'Made':'Missed')+' shot by '+s.player+', game '+s.gameId+'. Click for details.'},g);
+  const c=el('circle',{cx,cy,r:5.1,fill:isMade?'#168447':'#C89A62',stroke:isMade?'#168447':'#C8102E','stroke-width':isMade?1.15:2,opacity:.96,cursor:'pointer',tabindex:0,role:'button','aria-label':(isMade?'Made':'Missed')+' shot by '+s.player+' vs '+(s.opponent||opponentByGame[s.gameId]||'opponent')+'. Click for details.'},g);
   c.addEventListener('click',()=>showShotDetails(s));
   c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showShotDetails(s)}});
   const title=el('title',{},c);title.textContent='Click for shot details · '+s.player+' · '+(isMade?'Made':'Missed');
  });
 }
 function showShotDetails(s){
- const details=[['PLAYER',s.player],['RESULT',s.made?'MADE':'MISSED'],['POINT VALUE',s.points+' point'+(s.points===1?'':'s')],['GAME ID',s.gameId],['SHOT ZONE',s.zone],['PERIOD',s.period],['GAME CLOCK',clock(s.secLeft)],['SHOT X',s.x.toFixed(2)+' ft'],['SHOT Y',s.y.toFixed(2)+' ft']];
+ const details=[['PLAYER',s.player],['OPPONENT',s.opponent||opponentByGame[s.gameId]||'Unknown opponent'],['RESULT',s.made?'MADE':'MISSED'],['POINT VALUE',s.points+' point'+(s.points===1?'':'s')],['SHOT ZONE',s.zone],['PERIOD',s.period],['GAME CLOCK',clock(s.secLeft)],['SHOT X',s.x.toFixed(2)+' ft'],['SHOT Y',s.y.toFixed(2)+' ft']];
  $('detailTitle').textContent=(s.made?'Made':'Missed')+' · '+s.player;
  $('detailGrid').innerHTML=details.map(([label,value])=>'<div class="detail-cell"><small>'+esc(label)+'</small><strong class="'+(label==='RESULT'?(s.made?'made-text':'miss-text'):'')+'">'+esc(value)+'</strong></div>').join('');
  $('shotDetail').classList.add('active');$('shotDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -137,7 +137,7 @@ function render(){
  const sorted=tableFiltered.slice().sort((a,b)=>{for(const {key,dir} of sortStack){let av=a[key],bv=b[key],cmp=typeof av==="string"?av.localeCompare(bv,undefined,{numeric:true,sensitivity:"base"}):(av===bv?0:(av<bv?-1:1));if(cmp)return cmp*dir}return 0});
  const size=pageSize(),pages=Math.max(1,Math.ceil(sorted.length/size));page=Math.min(page,pages-1);
  const start=page*size,end=Math.min(start+size,sorted.length),visible=sorted.slice(start,end);
- $('rows').innerHTML=visible.map(s=>'<tr><td>'+esc(s.gameId)+'</td><td>'+esc(s.player)+'</td><td class="'+(s.made?'result-made':'result-missed')+'">'+(s.made?'Made':'Missed')+'</td><td>'+esc(s.zone)+'</td><td>'+s.points+'</td><td>'+s.x.toFixed(2)+'</td><td>'+s.y.toFixed(2)+'</td><td>'+s.period+'</td><td>'+clock(s.secLeft)+'</td></tr>').join('')||'<tr><td colspan="9">No shots match the current filters.</td></tr>';
+ $('rows').innerHTML=visible.map(s=>'<tr><td>'+esc(s.opponent||opponentByGame[s.gameId]||'Unknown opponent')+'</td><td>'+esc(s.player)+'</td><td class="'+(s.made?'result-made':'result-missed')+'">'+(s.made?'Made':'Missed')+'</td><td>'+esc(s.zone)+'</td><td>'+s.points+'</td><td>'+s.x.toFixed(2)+'</td><td>'+s.y.toFixed(2)+'</td><td>'+s.period+'</td><td>'+clock(s.secLeft)+'</td></tr>').join('')||'<tr><td colspan="9">No shots match the current filters.</td></tr>';
  renderHead();
  $("rowCount").textContent=tableFiltered.length+" matching table rows";
  $("pagerInfo").textContent=tableFiltered.length?"Showing "+(start+1)+"–"+end+" of "+sorted.length+" shots · Page "+(page+1)+" of "+pages:"Showing 0 shots";
