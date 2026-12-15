@@ -57,7 +57,7 @@ footer{padding:22px 6.5%;background:var(--navy);color:#C1C6C8;font:10px 'DM Mono
 <script>
 const DATA_URL='gonzaga-shots-2027.json.gz.b64';
 const $=id=>document.getElementById(id);
-let allShots=[],gameKeys=[],opponentByGame={},sortStack=[],page=0;const opponents=['Purdue','New Mexico State','LSU','Montana State','Kansas State','Baylor','Creighton','Eastern Oregon','UCLA','Incarnate Word','Creighton'];
+let allShots=[],gameKeys=[],opponentByGame={},sortStack=[],page=0;const opponents=['Purdue','New Mexico State','LSU','Montana State','Kansas State','Eastern Oregon','UCLA','Creighton','Baylor','Incarnate Word','Creighton'];
 const pageSize=()=>Number($('pageSize').value);
 const columns=[['opponent','OPPONENT'],['player','PLAYER'],['made','RESULT'],['zone','SHOT ZONE'],['points','POINTS'],['x','X (FT)'],['y','Y (FT)'],['period','PERIOD'],['secLeft','CLOCK (SEC LEFT)']];
 function normalize(row){
@@ -116,7 +116,7 @@ function showShotDetails(s){
  $('shotDetail').classList.add('active');$('shotDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function clock(seconds){const s=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function esc(v){return String(v).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}
 function numberValue(value,kind){const v=String(value).trim();if(kind==="time"&&v.includes(":")){const parts=v.split(":").map(Number);if(parts.length!==2||parts.some(n=>!Number.isFinite(n)))return NaN;return parts[0]*60+parts[1]}return Number(v)}
 function parseOperator(expr,actual,kind="number"){const raw=String(expr||"").trim();if(!raw)return true;const range=raw.match(/^(.+?)\s*<\s*[xy]\s*<\s*(.+)$/i);if(range){const low=numberValue(range[1],kind),high=numberValue(range[2],kind);return Number.isFinite(low)&&Number.isFinite(high)&&actual>low&&actual<high}const m=raw.match(/^(<|>)(.+)$/);if(!m)return false;const target=numberValue(m[2],kind);if(!Number.isFinite(target))return false;return m[1]==="<"?actual<target:actual>target}
 function filteredShots(){
