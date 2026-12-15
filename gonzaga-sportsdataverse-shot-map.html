@@ -81,7 +81,7 @@ function drawCourt(data){
  const circle=(cx,cy,r,fill='none',w=2)=>el('circle',{cx,cy,r,fill,stroke:courtColor,'stroke-width':w});
  rect(0,0,700,620,'#C1C6C8');
  // Regulation NCAA half court: 50 ft wide x 47 ft from baseline to half-court line.
- rect(px(-25),py(47),550,517,'#C89A62');
+ rect(px(-25),py(47),550,517,'#D3AA78');
  line(px(-25),baseline,px(25),baseline);
  line(px(-25),py(47),px(25),py(47));
  // 12-ft lane; NCAA free-throw line is 15 ft from the baseline.
@@ -103,7 +103,7 @@ function drawCourt(data){
  data.forEach((s,index)=>{
   // SportsDataverse shot_x is lateral feet and shot_y is longitudinal feet measured outward from this hoop.
   const cx=px(s.x),cy=py(s.y),isMade=s.made;
-  const c=el('circle',{cx,cy,r:5.1,fill:isMade?'#168447':'#C89A62',stroke:isMade?'#168447':'#C8102E','stroke-width':isMade?1.15:2,opacity:.96,cursor:'pointer',tabindex:0,role:'button','aria-label':(isMade?'Made':'Missed')+' shot by '+s.player+' vs '+(s.opponent||opponentByGame[s.gameId]||'opponent')+'. Click for details.'},g);
+  const c=el('circle',{cx,cy,r:5.1,fill:isMade?'#168447':'#D3AA78',stroke:isMade?'#168447':'#C8102E','stroke-width':isMade?1.15:2,opacity:.96,cursor:'pointer',tabindex:0,role:'button','aria-label':(isMade?'Made':'Missed')+' shot by '+s.player+' vs '+(s.opponent||opponentByGame[s.gameId]||'opponent')+'. Click for details.'},g);
   c.addEventListener('click',()=>showShotDetails(s));
   c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();showShotDetails(s)}});
   const title=el('title',{},c);title.textContent='Click for shot details · '+s.player+' · '+(isMade?'Made':'Missed');
