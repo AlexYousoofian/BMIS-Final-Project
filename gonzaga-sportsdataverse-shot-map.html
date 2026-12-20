@@ -85,11 +85,12 @@ function heatColor(delta){return delta<0?hexMix("#2D74DA","#F5DC57",(delta+0.25)
 function drawHeatMap(data,el,px,py){
  if(!heatMapEnabled)return;const bins=new Map();
  data.forEach(s=>{const gx=Math.floor(s.x),gy=Math.floor(s.y),key=gx+","+gy;if(!bins.has(key))bins.set(key,{x:gx,y:gy,n:0,m:0,expected:0});const b=bins.get(key);b.n++;if(s.made)b.m++;b.expected+=benchmarkForShot(s)});
- for(const b of bins.values()){if(b.n<5)continue;const actual=b.m/b.n,expected=b.expected/b.n,delta=actual-expected,x=px(b.x),y=py(b.y+1);
+ let eligible=0;for(const b of bins.values()){if(b.n<5)continue;eligible++;const actual=b.m/b.n,expected=b.expected/b.n,delta=actual-expected,x=px(b.x),y=py(b.y+1);
  const r=el("rect",{x,y,width:11,height:11,fill:heatColor(delta),opacity:.78,stroke:"#fff","stroke-width":.45,cursor:"pointer",tabindex:0,role:"button","aria-label":"Heat cell X "+b.x+" to "+(b.x+1)+", Y "+b.y+" to "+(b.y+1)+": "+b.m+" of "+b.n+" made"});
  const show=()=>{const d=document.getElementById("heatCellDetail");d.innerHTML="<strong>Cell X "+b.x+"–"+(b.x+1)+" · Y "+b.y+"–"+(b.y+1)+"</strong><span>"+b.m+" / "+b.n+" makes</span><span>FG%: "+(actual*100).toFixed(1)+"%</span><span>Benchmark: "+(expected*100).toFixed(1)+"%</span><span>Difference: "+(delta>=0?"+":"")+(delta*100).toFixed(1)+" pts</span>";d.classList.add("active")};
  r.addEventListener("click",show);r.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();show()}});
  }
+ const detail=document.getElementById("heatCellDetail");if(eligible===0){detail.innerHTML="<strong>No qualifying cells in this selection.</strong><span>No 1 × 1 coordinate cell has at least 5 attempts.</span><span>Try All Players / All Opponents or broaden the filters.</span>";detail.classList.add("active")}else{detail.classList.remove("active")}
 }
 function drawCourt(data){
  const svg=$('court');svg.replaceChildren();const ns='http://www.w3.org/2000/svg';
@@ -117,7 +118,7 @@ function drawCourt(data){
  const leftX=px(-cornerX),rightX=px(cornerX),arcEndY=hoopY-dy;
  line(leftX,baseline,leftX,arcEndY);line(rightX,baseline,rightX,arcEndY);
  el('path',{d:'M '+leftX+','+arcEndY+' A '+threeR+','+threeR+' 0 0 1 '+rightX+','+arcEndY,fill:'none',stroke:courtColor,'stroke-width':2.5});
- drawHeatMap(data,el,px,py);
+ if(heatMapEnabled){drawHeatMap(data,el,px,py);return;}
  if(!data.length)return;
  const g=el('g',{'aria-label':'Clickable Gonzaga shot markers'});
  data.forEach((s,index)=>{
